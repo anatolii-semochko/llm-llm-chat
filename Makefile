@@ -1,10 +1,11 @@
 # AI Chat Makefile
-.PHONY: help install start dev build run stop clean logs ps client server
+.PHONY: help install start dev build run stop clean logs ps client server kill-port
 
 APP_NAME = ai-chat
 DOCKER_IMAGE = $(APP_NAME)
 DOCKER_CONTAINER = $(APP_NAME)-container
 PORT = 3000
+PID_FILE = .server.pid
 
 # Default target
 help: ## Show this help message
@@ -17,8 +18,35 @@ install: ## Install dependencies
 build: ## Build React application
 	npm run build
 
-start: ## Start production server
-	npm start
+start: stop kill-port ## Start production server
+	@echo "Starting production server..."
+	npm start & echo $$! > $(PID_FILE)
+	@echo "Server started with PID: $$(cat $(PID_FILE) 2>/dev/null || echo 'unknown')"
+
+stop: ## Stop running server
+	@if [ -f $(PID_FILE) ]; then \
+		PID=$$(cat $(PID_FILE)); \
+		if kill -0 $$PID 2>/dev/null; then \
+			echo "Stopping server with PID: $$PID"; \
+			kill $$PID; \
+			sleep 2; \
+			if kill -0 $$PID 2>/dev/null; then \
+				echo "Force killing server..."; \
+				kill -9 $$PID; \
+			fi; \
+		else \
+			echo "Server not running (PID $$PID not found)"; \
+		fi; \
+		rm -f $(PID_FILE); \
+	else \
+		echo "No PID file found"; \
+	fi
+
+kill-port: ## Kill any process using port 3000
+	@echo "Killing processes on port $(PORT)..."
+	@lsof -ti:$(PORT) | xargs kill -9 2>/dev/null || echo "No processes on port $(PORT)"
+
+restart: stop start ## Restart server
 
 dev: ## Start development servers (client + server)
 	npm run dev

@@ -1,11 +1,14 @@
 import React from 'react'
+import { ChatProvider } from './contexts/ChatContext'
 import ChatPage from './pages/ChatPage'
 
 function App() {
   return (
-    <div className="App">
-      <ChatPage />
-    </div>
+    <ChatProvider>
+      <div className="App">
+        <ChatPage />
+      </div>
+    </ChatProvider>
   )
 }
 

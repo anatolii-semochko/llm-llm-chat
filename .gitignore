@@ -67,3 +67,6 @@ build/
 # Public legacy files (moved to React)
 public/index.html
 public/style.css
+
+# Server PID file
+.server.pid

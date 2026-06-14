@@ -1,25 +1,25 @@
-import React, { useState } from 'react'
+import React from 'react'
+import { useChatContext } from '../contexts/ChatContext'
 import MessageList from './MessageList'
 import MessageInput from './MessageInput'
 
 const ChatWindow = () => {
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      type: 'incoming',
-      text: 'Hello! I\'m ready to help you with any questions. Choose a model from the left or just start chatting.',
-      time: 'Just now'
-    }
-  ])
+  const { messages, addMessage, currentModel } = useChatContext()
 
   const handleSendMessage = (text) => {
-    const newMessage = {
-      id: Date.now(),
-      type: 'outgoing',
-      text: text,
-      time: new Date().toLocaleTimeString()
-    }
-    setMessages([...messages, newMessage])
+    // Add user message
+    addMessage({
+      type: 'request',
+      text: text
+    })
+
+    // Simulate AI response (placeholder)
+    setTimeout(() => {
+      addMessage({
+        type: 'response',
+        text: `This is a simulated response from ${currentModel}. In the next phase, this will connect to actual AI APIs.`
+      })
+    }, 1000)
   }
 
   return (

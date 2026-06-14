@@ -1,6 +1,9 @@
 import React from 'react'
+import { useChatContext } from '../contexts/ChatContext'
 
 const ModelList = () => {
+  const { currentModel, changeModel, startNewChat } = useChatContext()
+
   const models = [
     {
       id: 'gpt-3.5',
@@ -28,6 +31,14 @@ const ModelList = () => {
     }
   ]
 
+  const handleModelSelect = (modelId) => {
+    changeModel(modelId)
+  }
+
+  const handleNewChat = () => {
+    startNewChat()
+  }
+
   return (
     <div className="inbox_people">
       <div className="headind_srch">
@@ -35,17 +46,23 @@ const ModelList = () => {
           <h4>AI Models</h4>
         </div>
         <div className="srch_bar">
-          <div className="stylish-input-group">
-            <input type="text" className="search-bar" placeholder="Search" />
-          </div>
+          <button
+            className="btn btn-primary btn-sm"
+            onClick={handleNewChat}
+            title="Start new chat"
+          >
+            <i className="fa fa-plus" aria-hidden="true"></i> New Chat
+          </button>
         </div>
       </div>
       <div className="inbox_chat scroll">
-        {models.map((model, index) => (
+        {models.map((model) => (
           <div
             key={model.id}
-            className={`chat_list ${index === 0 ? 'active_chat' : ''}`}
+            className={`chat_list ${currentModel === model.id ? 'active_chat' : ''}`}
             data-model={model.id}
+            onClick={() => handleModelSelect(model.id)}
+            style={{ cursor: 'pointer' }}
           >
             <div className="chat_people">
               <div className="chat_img">
