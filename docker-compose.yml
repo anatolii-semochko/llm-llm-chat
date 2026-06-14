@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     container_name: ai-chat-app
     ports:
-      - "3007:3007"
+      - "3030:3007"
     environment:
       - PORT=3007
       - NODE_ENV=production
@@ -20,7 +20,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: ai-chat-dev
     ports:
-      - "3008:3008"  # Vite development server
+      - "3031:3008"  # Vite development server
     environment:
       - NODE_ENV=development
     volumes:

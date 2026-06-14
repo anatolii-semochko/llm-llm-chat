@@ -61,14 +61,14 @@ npm install
 ```bash
 npm run dev
 ```
-- Development server: `http://localhost:3007` (Vite with API proxy)
+- Development server: `http://localhost:3030` (Vite with API proxy)
 
 3. Production build and start:
 ```bash
 npm run build
 npm start
 ```
-- Production server: `http://localhost:3007`
+- Production server: `http://localhost:3030`
 
 ### Using Make commands
 
@@ -97,7 +97,7 @@ make docker-run
 docker run -d --name ai-chat-container -p 3000:3000 ai-chat
 ```
 
-3. Access the application at `http://localhost:3007`
+3. Access the application at `http://localhost:3030`
 
 ## Available Make Commands
 
@@ -123,12 +123,12 @@ docker run -d --name ai-chat-container -p 3000:3000 ai-chat
 
 The application uses environment variables for configuration:
 
-- `PORT`: Server port (default: 3007)
+- `PORT`: Server port (default: 3030)
 
 Create a `.env` file in the root directory to customize settings:
 
 ```
-PORT=3007
+PORT=3030
 ```
 
 ## Development
@@ -149,7 +149,7 @@ PORT=3007
 
 ## Development Workflow
 
-1. **Development**: Run `make dev` to start Vite dev server with API proxy (port 3007)
+1. **Development**: Run `make dev` to start Vite dev server with API proxy (port 3030)
 2. **Building**: Run `make build` to create production build in `dist/` folder
 3. **Production**: Run `make start` to serve built app from Express server
 4. **Docker**: Use `make docker-dev` for containerized development

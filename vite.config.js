@@ -8,7 +8,7 @@ export default defineConfig({
     minify: false  // Disable minification for debugging
   },
   server: {
-    port: 3008,
+    port: 3031,
     host: '0.0.0.0'  // Listen on all interfaces for Docker
   }
 })
