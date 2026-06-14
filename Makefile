@@ -1,5 +1,5 @@
 # AI Chat Makefile
-.PHONY: help install start dev build run stop clean logs ps
+.PHONY: help install start dev build run stop clean logs ps client server
 
 APP_NAME = ai-chat
 DOCKER_IMAGE = $(APP_NAME)
@@ -14,20 +14,29 @@ help: ## Show this help message
 install: ## Install dependencies
 	npm install
 
-start: ## Start the application
+build: ## Build React application
+	npm run build
+
+start: ## Start production server
 	npm start
 
-dev: ## Start development server with nodemon
+dev: ## Start development servers (client + server)
 	npm run dev
 
+client: ## Start development React client only
+	npm run client
+
+server: ## Start development server only
+	npm run server
+
 # Docker commands
-build: ## Build Docker image
+docker-build: build ## Build Docker image
 	docker build -t $(DOCKER_IMAGE) .
 
-run: ## Run Docker container
+docker-run: ## Run Docker container
 	docker run -d --name $(DOCKER_CONTAINER) -p $(PORT):$(PORT) $(DOCKER_IMAGE)
 
-stop: ## Stop Docker container
+docker-stop: ## Stop Docker container
 	docker stop $(DOCKER_CONTAINER) || true
 	docker rm $(DOCKER_CONTAINER) || true
 
@@ -44,9 +53,9 @@ ps: ## Show running containers
 	docker ps
 
 # Combined commands
-docker-dev: build run ## Build and run Docker container
+docker-dev: docker-build docker-run ## Build and run Docker container
 
-restart: stop run ## Restart Docker container
+restart: docker-stop docker-run ## Restart Docker container
 
 # Development helpers
 deps: ## Check for outdated dependencies
