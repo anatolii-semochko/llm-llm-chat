@@ -130,52 +130,106 @@ class LocalStorageService {
 
   // Models
   getModels() {
-    if (!this.isAvailable) return {};
+    if (!this.isAvailable) return [];
     try {
-      return JSON.parse(localStorage.getItem('models') || '{}');
+      const modelsObj = JSON.parse(localStorage.getItem('models') || '{}');
+      return Object.keys(modelsObj).map(key => ({
+        name: key,
+        ...modelsObj[key]
+      }));
     } catch (e) {
-      return {};
+      return [];
     }
   }
 
   setModels(models) {
     if (!this.isAvailable) return;
     try {
-      localStorage.setItem('models', JSON.stringify(models));
+      const modelsObj = {};
+      models.forEach(model => {
+        const { name, ...data } = model;
+        modelsObj[name] = data;
+      });
+      localStorage.setItem('models', JSON.stringify(modelsObj));
     } catch (e) {
       console.error('Failed to save models:', e);
     }
   }
 
+  addModel(modelData) {
+    const models = this.getModels();
+    models.push(modelData);
+    this.setModels(models);
+    return models;
+  }
+
   updateModel(modelName, modelData) {
     const models = this.getModels();
-    models[modelName] = modelData;
-    this.setModels(models);
+    const index = models.findIndex(m => m.name === modelName);
+    if (index !== -1) {
+      models[index] = modelData;
+      this.setModels(models);
+    }
+    return models;
+  }
+
+  deleteModel(modelName) {
+    const models = this.getModels();
+    const filteredModels = models.filter(m => m.name !== modelName);
+    this.setModels(filteredModels);
+    return filteredModels;
   }
 
   // Prompts
   getPrompts() {
-    if (!this.isAvailable) return {};
+    if (!this.isAvailable) return [];
     try {
-      return JSON.parse(localStorage.getItem('prompts') || '{}');
+      const promptsObj = JSON.parse(localStorage.getItem('prompts') || '{}');
+      return Object.keys(promptsObj).map(key => ({
+        name: key,
+        ...promptsObj[key]
+      }));
     } catch (e) {
-      return {};
+      return [];
     }
   }
 
   setPrompts(prompts) {
     if (!this.isAvailable) return;
     try {
-      localStorage.setItem('prompts', JSON.stringify(prompts));
+      const promptsObj = {};
+      prompts.forEach(prompt => {
+        const { name, ...data } = prompt;
+        promptsObj[name] = data;
+      });
+      localStorage.setItem('prompts', JSON.stringify(promptsObj));
     } catch (e) {
       console.error('Failed to save prompts:', e);
     }
   }
 
+  addPrompt(promptData) {
+    const prompts = this.getPrompts();
+    prompts.push(promptData);
+    this.setPrompts(prompts);
+    return prompts;
+  }
+
   updatePrompt(promptName, promptData) {
     const prompts = this.getPrompts();
-    prompts[promptName] = promptData;
-    this.setPrompts(prompts);
+    const index = prompts.findIndex(p => p.name === promptName);
+    if (index !== -1) {
+      prompts[index] = promptData;
+      this.setPrompts(prompts);
+    }
+    return prompts;
+  }
+
+  deletePrompt(promptName) {
+    const prompts = this.getPrompts();
+    const filteredPrompts = prompts.filter(p => p.name !== promptName);
+    this.setPrompts(filteredPrompts);
+    return filteredPrompts;
   }
 
   // Cleanup methods

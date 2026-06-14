@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  ai-chat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-chat-app
+    ports:
+      - "3007:3007"
+    environment:
+      - PORT=3007
+      - NODE_ENV=production
+# Production builds dist inside container, no volume needed
+    restart: unless-stopped
+
+  ai-chat-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: ai-chat-dev
+    ports:
+      - "3008:3008"  # Vite development server
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
+    profiles:
+      - dev

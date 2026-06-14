@@ -20,6 +20,8 @@ export const ChatProvider = ({ children }) => {
   const [currentPrompt, setCurrentPrompt] = useState(null);
   const [sessions, setSessions] = useState({});
   const [sideBarTab, setSideBarTab] = useState('models');
+  const [models, setModels] = useState([]);
+  const [prompts, setPrompts] = useState([]);
 
   // Initialize context from storage
   useEffect(() => {
@@ -31,6 +33,10 @@ export const ChatProvider = ({ children }) => {
 
     // Load sessions
     setSessions(localStorage.getSessions());
+
+    // Load models and prompts
+    setModels(localStorage.getModels());
+    setPrompts(localStorage.getPrompts());
 
     // Load messages for current session
     const sessionId = cookies.getSessionId();
@@ -164,6 +170,38 @@ export const ChatProvider = ({ children }) => {
     setSessions(localStorage.getSessions());
   };
 
+  // Model management functions
+  const addModel = (modelData) => {
+    const updatedModels = localStorage.addModel(modelData);
+    setModels(updatedModels);
+  };
+
+  const updateModel = (modelName, modelData) => {
+    const updatedModels = localStorage.updateModel(modelName, modelData);
+    setModels(updatedModels);
+  };
+
+  const deleteModel = (modelName) => {
+    const updatedModels = localStorage.deleteModel(modelName);
+    setModels(updatedModels);
+  };
+
+  // Prompt management functions
+  const addPrompt = (promptData) => {
+    const updatedPrompts = localStorage.addPrompt(promptData);
+    setPrompts(updatedPrompts);
+  };
+
+  const updatePrompt = (promptName, promptData) => {
+    const updatedPrompts = localStorage.updatePrompt(promptName, promptData);
+    setPrompts(updatedPrompts);
+  };
+
+  const deletePrompt = (promptName) => {
+    const updatedPrompts = localStorage.deletePrompt(promptName);
+    setPrompts(updatedPrompts);
+  };
+
   const value = {
     // State
     messages,
@@ -172,6 +210,8 @@ export const ChatProvider = ({ children }) => {
     currentPrompt,
     sessions,
     sideBarTab,
+    models,
+    prompts,
 
     // Actions
     startNewChat,
@@ -184,7 +224,13 @@ export const ChatProvider = ({ children }) => {
     changeModel,
     changePrompt,
     changeSideBarTab,
-    cleanupOldData
+    cleanupOldData,
+    addModel,
+    updateModel,
+    deleteModel,
+    addPrompt,
+    updatePrompt,
+    deletePrompt
   };
 
   return (
