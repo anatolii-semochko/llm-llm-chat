@@ -128,7 +128,7 @@ const Settings = () => {
           onEdit={handleEditModel}
           onDelete={handleDeleteModel}
         />
-
+        <hr className="mt-0 mb-3" />
         <PromptsList
           prompts={prompts}
           onAdd={handleAddPrompt}

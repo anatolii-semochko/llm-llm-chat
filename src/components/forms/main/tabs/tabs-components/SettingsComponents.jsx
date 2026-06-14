@@ -47,10 +47,8 @@ export const ItemRow = ({ name, onEdit, onDelete }) => (
 )
 
 export const ModelsList = ({ models, onAdd, onEdit, onDelete }) => (
-  <div className="mb-4">
+  <div className="mb-2">
     <SectionHeader title="Models" onAdd={onAdd} />
-    <hr className="mt-0 mb-2" />
-
     {models.length === 0 ? (
       <EmptyMessage message="No models configured" />
     ) : (
@@ -67,10 +65,8 @@ export const ModelsList = ({ models, onAdd, onEdit, onDelete }) => (
 )
 
 export const PromptsList = ({ prompts, onAdd, onEdit, onDelete }) => (
-  <div className="mb-4">
+  <div className="mb-2">
     <SectionHeader title="Prompts" onAdd={onAdd} />
-    <hr className="mt-0 mb-2" />
-
     {prompts.length === 0 ? (
       <EmptyMessage message="No prompts configured" />
     ) : (
