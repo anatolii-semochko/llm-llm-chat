@@ -3,57 +3,36 @@ import { useChatContext } from '../../../contexts/ChatContext'
 import Session from './tabs/Session'
 import Settings from './tabs/Settings'
 import Logs from './tabs/Logs'
-import { SelectorsRow, TabNavigation, ModelsList } from './tabs/tabs-components/TabsHeaderComponents'
+import { SelectorsRow, TabNavigation } from './tabs/tabs-components/TabsHeaderComponents'
 
 const Tabs = () => {
-  const { sideBarTab, changeSideBarTab, currentModel, changeModel, models, prompts, currentPrompt, changePrompt } = useChatContext()
-
-  const handleModelSelect = (modelName) => {
-    changeModel(modelName)
-  }
-
-  const handlePromptSelect = (promptName) => {
-    changePrompt(promptName)
-  }
-
-  const handleTabChange = (tabName) => {
-    changeSideBarTab(tabName)
-  }
+  const { sideBarTab, changeSideBarTab, currentModel, changeModel, prompts, currentPrompt, changePrompt } = useChatContext()
 
   const renderTabContent = () => {
     switch (sideBarTab) {
-      case 'sessions':
-        return <Session />
       case 'settings':
         return <Settings />
       case 'logs':
         return <Logs />
-      case 'models':
+      case 'sessions':
       default:
-        return (
-          <ModelsList
-            models={models}
-            currentModel={currentModel}
-            onModelSelect={handleModelSelect}
-          />
-        )
+        return <Session />
     }
   }
 
   return (
     <>
       <SelectorsRow
-        models={models}
         prompts={prompts}
         currentModel={currentModel}
         currentPrompt={currentPrompt}
-        onModelSelect={handleModelSelect}
-        onPromptSelect={handlePromptSelect}
+        onModelSelect={changeModel}
+        onPromptSelect={changePrompt}
       />
 
       <TabNavigation
         activeTab={sideBarTab}
-        onTabChange={handleTabChange}
+        onTabChange={changeSideBarTab}
       />
 
       <div className="tab-content">

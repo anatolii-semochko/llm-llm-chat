@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 
-const MessageInput = ({ onSendMessage }) => {
+const MessageInput = ({ onSendMessage, disabled }) => {
   const [message, setMessage] = useState('')
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (message.trim()) {
+    if (message.trim() && !disabled) {
       onSendMessage(message)
       setMessage('')
     }
@@ -27,11 +27,13 @@ const MessageInput = ({ onSendMessage }) => {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyPress={handleKeyPress}
+          disabled={disabled}
         />
         <button
           className="msg_send_btn"
           type="button"
           onClick={handleSubmit}
+          disabled={disabled}
         >
           <i className="fa fa-paper-plane" aria-hidden="true"></i>
         </button>

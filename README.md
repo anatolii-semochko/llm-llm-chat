@@ -1,170 +1,146 @@
-# AI Chat Application
+# AI Chat
 
-A modern web-based chat interface for AI models built with React and Node.js.
+A web-based chat interface for AI models built with React and Node.js/Express. Supports OpenAI and any local LLM with an OpenAI-compatible API (e.g. Ollama via [local-llm-rag](https://github.com/anatolii-semochko/local-llm-rag)).
+
+![Chat interface](doc/Chat.png)
 
 ## Features
 
-- Modern React-based frontend with component architecture
-- Clean, responsive chat interface using Bootstrap 5
-- Support for multiple AI models (GPT-3.5, GPT-4, Claude, Gemini)
-- Full-screen chat layout with real-time messaging UI
-- Local asset bundling with Vite
-- Docker containerization support
-- Easy development workflow with Make commands
-
-## Project Structure
-
-```
-ai-chat/
-├── src/
-│   ├── components/     # React components
-│   │   ├── ChatWindow.jsx
-│   │   ├── MessageInput.jsx
-│   │   ├── Message.jsx
-│   │   ├── MessageList.jsx
-│   │   └── ModelList.jsx
-│   ├── pages/          # Page components
-│   │   └── ChatPage.jsx
-│   ├── styles/         # CSS styles
-│   │   └── main.css
-│   ├── utils/          # Utility functions
-│   ├── App.jsx         # Main app component
-│   └── main.jsx        # React entry point
-├── server/
-│   └── server.js       # Express server
-├── dist/               # Built React app (generated)
-├── index.html          # Vite HTML template
-├── vite.config.js      # Vite configuration
-├── .env                # Environment variables
-├── Dockerfile          # Docker configuration
-├── Makefile           # Build and deployment commands
-└── package.json       # Node.js dependencies
-```
-
-## Prerequisites
-
-- Node.js 18+
-- npm
-- Docker (optional)
-- Make (optional, for convenience commands)
-
-## Installation
-
-### Using npm
-
-1. Install dependencies:
-```bash
-npm install
-```
-
-2. Development mode (runs both React dev server and Express server):
-```bash
-npm run dev
-```
-- Development server: `http://localhost:3030` (Vite with API proxy)
-
-3. Production build and start:
-```bash
-npm run build
-npm start
-```
-- Production server: `http://localhost:3030`
-
-### Using Make commands
-
-```bash
-make install    # Install dependencies
-make dev        # Start development mode (client + server)
-make client     # Start React dev server only
-make server     # Start Express server only
-make build      # Build React application
-make start      # Start production server
-```
-
-### Using Docker
-
-1. Build the Docker image:
-```bash
-make docker-build
-# or
-docker build -t ai-chat .
-```
-
-2. Run the container:
-```bash
-make docker-run
-# or
-docker run -d --name ai-chat-container -p 3000:3000 ai-chat
-```
-
-3. Access the application at `http://localhost:3030`
-
-## Available Make Commands
-
-| Command | Description |
-|---------|-------------|
-| `make help` | Show all available commands |
-| `make install` | Install npm dependencies |
-| `make dev` | Start development mode (client + server) |
-| `make client` | Start React dev server only |
-| `make server` | Start Express server only |
-| `make build` | Build React application |
-| `make start` | Start production server |
-| `make docker-build` | Build Docker image |
-| `make docker-run` | Run Docker container |
-| `make docker-stop` | Stop Docker container |
-| `make clean` | Clean up Docker resources |
-| `make logs` | Show container logs |
-| `make docker-dev` | Build and run in one command |
-| `make deps` | Check for outdated dependencies |
-| `make security` | Check for security vulnerabilities |
-
-## Configuration
-
-The application uses environment variables for configuration:
-
-- `PORT`: Server port (default: 3030)
-
-Create a `.env` file in the root directory to customize settings:
-
-```
-PORT=3030
-```
-
-## Development
-
-1. Clone the repository
-2. Install dependencies: `make install`
-3. Start development server: `make dev`
-4. Make your changes
-5. The server will automatically reload on file changes
+- Chat with **OpenAI** (gpt-4.1-mini) or a **local LLM** — switchable per session via dropdown
+- System prompt support — create and assign prompts with context from the Settings tab
+- Session history stored in `localStorage`; request/response logs with token counts
+- Full-screen responsive layout (Bootstrap 5)
+- Docker-first workflow with Make commands
 
 ## Architecture
 
-- **Frontend**: React 18 with Vite for fast development and building
-- **Backend**: Express.js server serving built React app
-- **Styling**: Bootstrap 5 and FontAwesome for responsive design
-- **Build System**: Vite for React bundling, Make for convenience commands
-- **Containerization**: Docker for easy deployment
+```
+Browser (localhost:3031 dev / :3030 prod)
+    │
+    ├── React frontend (Vite)
+    │     Vite dev proxy: /api → Express :3007
+    │
+    └── Express server (container, port 3007)
+          ├── POST /api/chat  →  OpenAI API
+          └── POST /api/chat  →  Local LLM (host.docker.internal:LOCAL_LLM_PORT)
+```
 
-## Development Workflow
+### Project structure
 
-1. **Development**: Run `make dev` to start Vite dev server with API proxy (port 3030)
-2. **Building**: Run `make build` to create production build in `dist/` folder
-3. **Production**: Run `make start` to serve built app from Express server
-4. **Docker**: Use `make docker-dev` for containerized development
+```
+llm-chat/
+├── server/
+│   └── server.js              # Express API: /api/chat router + static serving
+├── src/
+│   ├── components/
+│   │   ├── common/            # Popup, FormElements
+│   │   ├── forms/main/
+│   │   │   ├── Chat.jsx       # Message list + input, real LLM calls
+│   │   │   ├── Header.jsx     # Model selector, New Chat button
+│   │   │   ├── Tabs.jsx       # Sidebar tabs wrapper
+│   │   │   └── tabs/
+│   │   │       ├── Session.jsx
+│   │   │       ├── Settings.jsx   # Prompt management
+│   │   │       └── Logs.jsx
+│   │   ├── Message.jsx
+│   │   ├── MessageInput.jsx
+│   │   └── MessageList.jsx
+│   ├── contexts/
+│   │   └── ChatContext.jsx    # Global state: model, prompt, sessions, messages
+│   └── utils/
+│       ├── cookies.js         # model, prompt, sessionId, sideBarTab
+│       ├── localStorage.js    # chat messages, sessions, logs, prompts
+│       └── sessionManager.js  # session lifecycle
+├── doc/
+│   └── Chat.png
+├── .env                       # Local config (copy from .env.dist)
+├── .env.dist                  # Config template
+├── Dockerfile                 # Production image
+├── Dockerfile.dev             # Development image
+├── docker-compose.yml
+├── Makefile
+└── vite.config.js
+```
 
-## Next Steps
+## Quick start
 
-This is a React template ready for AI integration. Future enhancements could include:
+### Requirements
 
-- API integration with AI model providers (OpenAI, Anthropic, Google)
-- Real-time messaging with WebSockets
-- Message history persistence with database
-- User authentication and sessions
-- Model switching functionality
-- Streaming responses from AI models
+- Docker + Docker Compose
+- Make
+
+### Setup
+
+1. Copy the environment template:
+
+```bash
+cp .env.dist .env
+```
+
+2. Edit `.env` and fill in your values (see [Configuration](#configuration)).
+
+3. Start:
+
+```bash
+# Production (http://localhost:3030)
+make build
+
+# Development with hot reload (http://localhost:3031)
+make dev
+```
+
+## Configuration
+
+All variables live in `.env`:
+
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `3007` | Express server port inside the container |
+| `CHAT_LOG_NUMBER_MESSAGES` | `100` | Max chat messages kept per session |
+| `CHAT_LOG_NUMBER_SESSIONS` | `100` | Max sessions kept |
+| `CHAT_LOG_NUMBER_LOGS` | `100` | Max log entries kept |
+| `LOCAL_LLM_ADDRESS` | `host.docker.internal` | Hostname of the local LLM service |
+| `LOCAL_LLM_PORT` | `3007` | Port of the local LLM service |
+| `LOCAL_LLM_MODEL` | `qwen3:14b` | Model name sent to the local LLM |
+| `LOCAL_LLM_API_KEY` | — | API key for the local LLM service |
+| `LOCAL_LLM_TIMEOUT_MS` | `1800000` | Request timeout for local LLM (ms, 30 min default) |
+| `OPENAI_API_KEY` | — | Your OpenAI API key |
+| `OPENAI_MODEL` | `gpt-4.1-mini` | OpenAI model name |
+
+> **Note:** `host.docker.internal` resolves to the Docker host on Linux via the `extra_hosts: host-gateway` entry in `docker-compose.yml`. If running locally without Docker, set `LOCAL_LLM_ADDRESS=127.0.0.1`.
+
+## Make commands
+
+| Command | Description |
+|---|---|
+| `make build` | Build and start the production container |
+| `make dev` | Start the dev container with hot reload |
+| `make start` | Start the production container (no rebuild) |
+| `make stop` | Stop all containers |
+| `make restart` | Stop → build → start |
+| `make clean` | Remove containers and images |
+
+## Local LLM
+
+The local provider expects an **OpenAI-compatible** `/v1/chat/completions` endpoint. Tested with [local-llm-rag](https://github.com/anatolii-semochko/local-llm-rag) (Ollama backend, `qwen3:14b`).
+
+> Large reasoning models (qwen3, DeepSeek-R1) can take minutes per request. The thinking mode is disabled by default in `local-llm-rag`'s `OllamaService` (`think: false`).
+
+## Storage
+
+All data is stored client-side:
+
+| Storage | Key | Content |
+|---|---|---|
+| `localStorage` | `chat` | Message history |
+| `localStorage` | `sessions` | Session index with summaries |
+| `localStorage` | `logs` | Full request/response logs with token counts |
+| `localStorage` | `prompts` | User-defined system prompts |
+| `cookie` | `model` | Selected provider (`local` / `openai`) |
+| `cookie` | `prompt` | Selected prompt name |
+| `cookie` | `sessionId` | Active session ID |
+| `cookie` | `sideBarTab` | Active sidebar tab |
 
 ## License
 
-MIT License - see the LICENSE file for details.
+MIT

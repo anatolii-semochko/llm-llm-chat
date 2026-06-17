@@ -5,10 +5,13 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'dist',
-    minify: false  // Disable minification for debugging
+    minify: false
   },
   server: {
     port: 3031,
-    host: '0.0.0.0'  // Listen on all interfaces for Docker
-  }
+    host: '0.0.0.0',
+    proxy: {
+      '/api': 'http://localhost:3007',
+    },
+  },
 })
