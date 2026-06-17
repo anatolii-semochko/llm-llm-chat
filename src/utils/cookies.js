@@ -62,7 +62,7 @@ class CookieService {
 
   // Specific cookie methods based on requirements
   getSideBarTab() {
-    return this.get('sideBarTab') || 'models';
+    return this.get('sideBarTab') || 'sessions';
   }
 
   setSideBarTab(tab) {
@@ -79,7 +79,7 @@ class CookieService {
   }
 
   getCurrentModel() {
-    return this.get('model') || 'gpt-3.5';
+    return this.get('model') || 'local';
   }
 
   setCurrentModel(model) {

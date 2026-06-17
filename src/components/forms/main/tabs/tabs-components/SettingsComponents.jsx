@@ -7,10 +7,7 @@ export const SectionHeader = ({ title, onAdd }) => (
     <h6 className="mb-0">{title}</h6>
     <button
       className="btn btn-sm btn-outline-primary"
-      onClick={() => {
-        console.log('Button + clicked for:', title, typeof onAdd)
-        onAdd && onAdd()
-      }}
+      onClick={() => onAdd && onAdd()}
       title={`Add ${title.toLowerCase()}`}
     >
       <i className="fa fa-plus"></i>
@@ -46,24 +43,6 @@ export const ItemRow = ({ name, onEdit, onDelete }) => (
   </div>
 )
 
-export const ModelsList = ({ models, onAdd, onEdit, onDelete }) => (
-  <div className="mb-2">
-    <SectionHeader title="Models" onAdd={onAdd} />
-    {models.length === 0 ? (
-      <EmptyMessage message="No models configured" />
-    ) : (
-      models.map((model) => (
-        <ItemRow
-          key={model.name}
-          name={model.name}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
-      ))
-    )}
-  </div>
-)
-
 export const PromptsList = ({ prompts, onAdd, onEdit, onDelete }) => (
   <div className="mb-2">
     <SectionHeader title="Prompts" onAdd={onAdd} />
@@ -82,44 +61,12 @@ export const PromptsList = ({ prompts, onAdd, onEdit, onDelete }) => (
   </div>
 )
 
-export const ModelForm = ({ formData, onChange, isEditing }) => (
-  <div>
-    <InputForm
-      label="Model Name"
-      value={formData.modelName}
-      onChange={(e) => onChange({ ...formData, modelName: e.target.value })}
-      disabled={!!isEditing}
-      required
-    />
-    <InputForm
-      label="IP Address"
-      value={formData.address}
-      onChange={(e) => onChange({ ...formData, address: e.target.value })}
-      placeholder="e.g., 127.0.0.1"
-    />
-    <InputForm
-      label="Port"
-      value={formData.port}
-      onChange={(e) => onChange({ ...formData, port: e.target.value })}
-      placeholder="e.g., 8080"
-    />
-    <InputForm
-      type="password"
-      label="API Key"
-      value={formData.apiKey}
-      onChange={(e) => onChange({ ...formData, apiKey: e.target.value })}
-      placeholder="Enter API key"
-    />
-  </div>
-)
-
-export const PromptForm = ({ formData, onChange, isEditing }) => (
+export const PromptForm = ({ formData, onChange }) => (
   <div>
     <InputForm
       label="Prompt Name"
       value={formData.promptName}
       onChange={(e) => onChange({ ...formData, promptName: e.target.value })}
-      disabled={!!isEditing}
       required
     />
     <InputForm
@@ -141,51 +88,7 @@ export const PromptForm = ({ formData, onChange, isEditing }) => (
   </div>
 )
 
-export const ModelFormPopup = ({
-  show,
-  onClose,
-  onSave,
-  formData,
-  onChange,
-  isEditing
-}) => {
-  console.log('ModelFormPopup render:', { show, isEditing })
-  if (!show) return null
-
-  return (
-    <Popup
-      isOpen={true}
-      title={isEditing ? 'Edit Model' : 'Add Model'}
-      width="medium"
-      onClose={onClose}
-      buttonClose={{
-        title: 'Cancel',
-        callback: onClose
-      }}
-      buttons={[{
-        title: 'Save',
-        callback: onSave
-      }]}
-      body={
-        <ModelForm
-          formData={formData}
-          onChange={onChange}
-          isEditing={isEditing}
-        />
-      }
-    />
-  )
-}
-
-export const PromptFormPopup = ({
-  show,
-  onClose,
-  onSave,
-  formData,
-  onChange,
-  isEditing
-}) => {
-  console.log('PromptFormPopup render:', { show, isEditing })
+export const PromptFormPopup = ({ show, onClose, onSave, formData, onChange, isEditing }) => {
   if (!show) return null
 
   return (
@@ -194,21 +97,9 @@ export const PromptFormPopup = ({
       title={isEditing ? 'Edit Prompt' : 'Add Prompt'}
       width="large"
       onClose={onClose}
-      buttonClose={{
-        title: 'Cancel',
-        callback: onClose
-      }}
-      buttons={[{
-        title: 'Save',
-        callback: onSave
-      }]}
-      body={
-        <PromptForm
-          formData={formData}
-          onChange={onChange}
-          isEditing={isEditing}
-        />
-      }
+      buttonClose={{ title: 'Cancel', callback: onClose }}
+      buttons={[{ title: 'Save', callback: onSave }]}
+      body={<PromptForm formData={formData} onChange={onChange} />}
     />
   )
 }

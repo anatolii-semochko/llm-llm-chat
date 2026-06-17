@@ -1,17 +1,14 @@
 import React from 'react'
 
-export const ModelSelector = ({ models, currentModel, onModelSelect }) => (
+export const ModelSelector = ({ currentModel, onModelSelect }) => (
   <select
     id="model-select"
     className="form-select form-select-sm"
-    value={currentModel || ''}
+    value={currentModel || 'local'}
     onChange={(e) => onModelSelect(e.target.value)}
   >
-    {models.map((model) => (
-      <option key={model.name} value={model.name}>
-        {model.name}
-      </option>
-    ))}
+    <option value="local">Local LLM</option>
+    <option value="openai">OpenAI</option>
   </select>
 )
 
@@ -31,12 +28,11 @@ export const PromptSelector = ({ prompts, currentPrompt, onPromptSelect }) => (
   </select>
 )
 
-export const SelectorsRow = ({ models, prompts, currentModel, currentPrompt, onModelSelect, onPromptSelect }) => (
+export const SelectorsRow = ({ prompts, currentModel, currentPrompt, onModelSelect, onPromptSelect }) => (
   <div className="selectors-row p-3">
     <div className="row">
       <div className="col-6">
         <ModelSelector
-          models={models}
           currentModel={currentModel}
           onModelSelect={onModelSelect}
         />
@@ -66,12 +62,6 @@ export const TabNavigation = ({ activeTab, onTabChange }) => (
   <div className="tab-navigation p-3 pt-0" style={{ borderBottom: '1px solid #ddd' }}>
     <div className="btn-group btn-group-sm" role="group">
       <TabButton
-        isActive={activeTab === 'models'}
-        onClick={() => onTabChange('models')}
-      >
-        Models
-      </TabButton>
-      <TabButton
         isActive={activeTab === 'sessions'}
         onClick={() => onTabChange('sessions')}
       >
@@ -90,37 +80,5 @@ export const TabNavigation = ({ activeTab, onTabChange }) => (
         Logs
       </TabButton>
     </div>
-  </div>
-)
-
-export const ModelListItem = ({ model, isActive, onSelect }) => (
-  <div
-    className={`chat_list ${isActive ? 'active_chat' : ''}`}
-    data-model={model.name}
-    onClick={() => onSelect(model.name)}
-    style={{ cursor: 'pointer' }}
-  >
-    <div className="chat_people">
-      <div className="chat_img">
-        <img src="https://ptetutorials.com/images/user-profile.png" alt={model.name} />
-      </div>
-      <div className="chat_ib">
-        <h5>{model.name} <span className="chat_date">Model</span></h5>
-        <p>{model.address}:{model.port}</p>
-      </div>
-    </div>
-  </div>
-)
-
-export const ModelsList = ({ models, currentModel, onModelSelect }) => (
-  <div className="inbox_chat scroll">
-    {models.map((model) => (
-      <ModelListItem
-        key={model.name}
-        model={model}
-        isActive={currentModel === model.name}
-        onSelect={onModelSelect}
-      />
-    ))}
   </div>
 )

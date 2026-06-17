@@ -16,119 +16,78 @@ export const useChatContext = () => {
 export const ChatProvider = ({ children }) => {
   const [messages, setMessages] = useState([]);
   const [currentSessionId, setCurrentSessionId] = useState(null);
-  const [currentModel, setCurrentModel] = useState('gpt-3.5');
+  const [currentModel, setCurrentModel] = useState('local');
   const [currentPrompt, setCurrentPrompt] = useState(null);
   const [sessions, setSessions] = useState({});
-  const [sideBarTab, setSideBarTab] = useState('models');
-  const [models, setModels] = useState([]);
+  const [sideBarTab, setSideBarTab] = useState('sessions');
   const [prompts, setPrompts] = useState([]);
 
-  // Initialize context from storage
   useEffect(() => {
-    // Load from cookies
+    const VALID_PROVIDERS = ['local', 'openai'];
+    const savedModel = cookies.getCurrentModel();
+
     setCurrentSessionId(cookies.getSessionId());
-    setCurrentModel(cookies.getCurrentModel());
+    setCurrentModel(VALID_PROVIDERS.includes(savedModel) ? savedModel : 'local');
     setCurrentPrompt(cookies.getCurrentPrompt());
     setSideBarTab(cookies.getSideBarTab());
-
-    // Load sessions
     setSessions(localStorage.getSessions());
-
-    // Load models and prompts
-    setModels(localStorage.getModels());
     setPrompts(localStorage.getPrompts());
 
-    // Load messages for current session
     const sessionId = cookies.getSessionId();
     if (sessionId) {
-      const sessionMessages = sessionManager.getSessionMessages(sessionId);
-      setMessages(sessionMessages);
+      setMessages(sessionManager.getSessionMessages(sessionId));
     }
   }, []);
 
-  // Update cookies when state changes
-  useEffect(() => {
-    cookies.setSessionId(currentSessionId);
-  }, [currentSessionId]);
-
-  useEffect(() => {
-    cookies.setCurrentModel(currentModel);
-  }, [currentModel]);
-
-  useEffect(() => {
-    cookies.setCurrentPrompt(currentPrompt);
-  }, [currentPrompt]);
-
-  useEffect(() => {
-    cookies.setSideBarTab(sideBarTab);
-  }, [sideBarTab]);
+  useEffect(() => { cookies.setSessionId(currentSessionId); }, [currentSessionId]);
+  useEffect(() => { cookies.setCurrentModel(currentModel); }, [currentModel]);
+  useEffect(() => { cookies.setCurrentPrompt(currentPrompt); }, [currentPrompt]);
+  useEffect(() => { cookies.setSideBarTab(sideBarTab); }, [sideBarTab]);
 
   const startNewChat = () => {
-    // Create new session
     const newSessionId = sessionManager.createNewSession();
-
-    // Update state
     setCurrentSessionId(newSessionId);
     setMessages([]);
-
-    // Update sessions list
     setSessions(localStorage.getSessions());
-
     return newSessionId;
   };
 
   const switchToSession = (sessionId) => {
-    // Switch session
     sessionManager.switchToSession(sessionId);
-
-    // Load messages for this session
-    const sessionMessages = sessionManager.getSessionMessages(sessionId);
-
-    // Update state
     setCurrentSessionId(sessionId);
-    setMessages(sessionMessages);
+    setMessages(sessionManager.getSessionMessages(sessionId));
   };
 
   const addMessage = (messageData) => {
-    // Ensure we have a session
     let sessionId = currentSessionId;
     if (!sessionId) {
       sessionId = sessionManager.createNewSession();
       setCurrentSessionId(sessionId);
     }
 
-    // Create message object
     const message = {
       type: messageData.type,
       text: messageData.text,
       datetime: new Date().toISOString(),
       model: currentModel,
       prompt: currentPrompt,
-      sessionId: sessionId
+      sessionId,
     };
 
-    // Add to session manager
     const savedMessage = sessionManager.addMessage(message);
-
-    // Update local state
     setMessages(prev => [...prev, savedMessage]);
-
-    // Update sessions list
     setSessions(localStorage.getSessions());
-
     return savedMessage;
   };
 
   const addLogEntry = (logData) => {
-    const logEntry = {
+    return sessionManager.addLogEntry({
       request: logData.request,
       response: logData.response,
       datetime: new Date().toISOString(),
       tokens: logData.tokens || 0,
-      timeExecuting: logData.timeExecuting || 0
-    };
-
-    return sessionManager.addLogEntry(logEntry);
+      timeExecuting: logData.timeExecuting || 0,
+    });
   };
 
   const updateSessionSummary = (sessionId, requestSummary, responseSummary) => {
@@ -138,82 +97,32 @@ export const ChatProvider = ({ children }) => {
 
   const deleteSession = (sessionId) => {
     sessionManager.deleteSession(sessionId);
-
-    // Update sessions list
     setSessions(localStorage.getSessions());
-
-    // If we deleted the current session, start a new one
-    if (sessionId === currentSessionId) {
-      startNewChat();
-    }
+    if (sessionId === currentSessionId) startNewChat();
   };
 
-  const getRecentSessions = (limit = 10) => {
-    return sessionManager.getRecentSessions(limit);
-  };
+  const getRecentSessions = (limit = 10) => sessionManager.getRecentSessions(limit);
+  const changeModel = (provider) => setCurrentModel(provider);
+  const changePrompt = (promptName) => setCurrentPrompt(promptName);
+  const changeSideBarTab = (tab) => setSideBarTab(tab);
 
-  const changeModel = (modelName) => {
-    setCurrentModel(modelName);
-  };
-
-  const changePrompt = (promptName) => {
-    setCurrentPrompt(promptName);
-  };
-
-  const changeSideBarTab = (tab) => {
-    setSideBarTab(tab);
-  };
-
-  // Clean up old data periodically
   const cleanupOldData = () => {
     localStorage.cleanupOldData();
     setSessions(localStorage.getSessions());
   };
 
-  // Model management functions
-  const addModel = (modelData) => {
-    const updatedModels = localStorage.addModel(modelData);
-    setModels(updatedModels);
-  };
-
-  const updateModel = (modelName, modelData) => {
-    const updatedModels = localStorage.updateModel(modelName, modelData);
-    setModels(updatedModels);
-  };
-
-  const deleteModel = (modelName) => {
-    const updatedModels = localStorage.deleteModel(modelName);
-    setModels(updatedModels);
-  };
-
-  // Prompt management functions
-  const addPrompt = (promptData) => {
-    const updatedPrompts = localStorage.addPrompt(promptData);
-    setPrompts(updatedPrompts);
-  };
-
-  const updatePrompt = (promptName, promptData) => {
-    const updatedPrompts = localStorage.updatePrompt(promptName, promptData);
-    setPrompts(updatedPrompts);
-  };
-
-  const deletePrompt = (promptName) => {
-    const updatedPrompts = localStorage.deletePrompt(promptName);
-    setPrompts(updatedPrompts);
-  };
+  const addPrompt = (promptData) => setPrompts(localStorage.addPrompt(promptData));
+  const updatePrompt = (promptName, promptData) => setPrompts(localStorage.updatePrompt(promptName, promptData));
+  const deletePrompt = (promptName) => setPrompts(localStorage.deletePrompt(promptName));
 
   const value = {
-    // State
     messages,
     currentSessionId,
     currentModel,
     currentPrompt,
     sessions,
     sideBarTab,
-    models,
     prompts,
-
-    // Actions
     startNewChat,
     switchToSession,
     addMessage,
@@ -225,12 +134,9 @@ export const ChatProvider = ({ children }) => {
     changePrompt,
     changeSideBarTab,
     cleanupOldData,
-    addModel,
-    updateModel,
-    deleteModel,
     addPrompt,
     updatePrompt,
-    deletePrompt
+    deletePrompt,
   };
 
   return (

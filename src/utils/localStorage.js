@@ -128,58 +128,6 @@ class LocalStorageService {
     this.setLogs(logs);
   }
 
-  // Models
-  getModels() {
-    if (!this.isAvailable) return [];
-    try {
-      const modelsObj = JSON.parse(localStorage.getItem('models') || '{}');
-      return Object.keys(modelsObj).map(key => ({
-        name: key,
-        ...modelsObj[key]
-      }));
-    } catch (e) {
-      return [];
-    }
-  }
-
-  setModels(models) {
-    if (!this.isAvailable) return;
-    try {
-      const modelsObj = {};
-      models.forEach(model => {
-        const { name, ...data } = model;
-        modelsObj[name] = data;
-      });
-      localStorage.setItem('models', JSON.stringify(modelsObj));
-    } catch (e) {
-      console.error('Failed to save models:', e);
-    }
-  }
-
-  addModel(modelData) {
-    const models = this.getModels();
-    models.push(modelData);
-    this.setModels(models);
-    return models;
-  }
-
-  updateModel(modelName, modelData) {
-    const models = this.getModels();
-    const index = models.findIndex(m => m.name === modelName);
-    if (index !== -1) {
-      models[index] = modelData;
-      this.setModels(models);
-    }
-    return models;
-  }
-
-  deleteModel(modelName) {
-    const models = this.getModels();
-    const filteredModels = models.filter(m => m.name !== modelName);
-    this.setModels(filteredModels);
-    return filteredModels;
-  }
-
   // Prompts
   getPrompts() {
     if (!this.isAvailable) return [];
@@ -271,7 +219,7 @@ class LocalStorageService {
   // Clear all data
   clear() {
     if (!this.isAvailable) return;
-    ['chat', 'sessions', 'logs', 'models', 'prompts'].forEach(key => {
+    ['chat', 'sessions', 'logs', 'prompts'].forEach(key => {
       localStorage.removeItem(key);
     });
   }
